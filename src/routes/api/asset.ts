@@ -15,6 +15,7 @@ import { existsSync } from "fs";
 import path from "path";
 import { integer, object, string } from "../schemas";
 import { availableAssetVersion, cdnRoot, getAssetLayers, layersFor } from "../../lib/assetLayers";
+import { hasZipAssets } from "../../zipAssets";
 
 interface GetPathBody {
     target_asset_version: string,
@@ -60,11 +61,11 @@ function getBasePathList(
         case Platform.ANDROID:
             switch (lang) {
                 case "ko":
-                    return full || !koShortAvailable ? koAndroidFull : koAndroidShort
+                    return full || !(koShortAvailable || hasZipAssets("ko")) ? koAndroidFull : koAndroidShort
                 case "th":
-                    return full || !thShortAvailable ? thAndroidFull : thAndroidShort
+                    return full || !(thShortAvailable || hasZipAssets("th")) ? thAndroidFull : thAndroidShort
                 default:
-                    return full || !enShortAvailable ? enAndroidFull : enAndroidShort
+                    return full || !(enShortAvailable || hasZipAssets("en")) ? enAndroidFull : enAndroidShort
             }
         case Platform.IOS:
             switch (lang) {

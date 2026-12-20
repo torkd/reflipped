@@ -78,6 +78,7 @@ import { scheduleArchivePath, SCHEDULE_URL_DIR } from "./lib/scheduleAssets";
 import { registerScheduleAssetUpdates } from "./lib/scheduleAssetUpdates";
 import { Metrics } from "./lib/metrics";
 import { query } from "./routes/schemas";
+import { getZipAssetSize, hasZipAssets, initZipAssetIndex, readZipAsset } from "./zipAssets";
 
 // gc-openapi-zinny3.kakaogames.com
 // gc-infodesk-zinny3.kakaogames.com
@@ -325,6 +326,40 @@ export function buildServer(options: BuildOptions = {}): FastifyInstance {
             .header("etag", `"${request.params.file.slice(0, -4)}"`)
             .header("last-modified", statSync(file).mtime.toUTCString()).send(createReadStream(file))
     })
+
+    // Serve `<lang>/entities/files/<hash>` directly from archive zips when loose files aren't extracted.
+    if (!downloadsDisabled()) {
+        for (const lang of ["en", "ko", "th"]) {
+            const entitiesDir = `${cdnDir()}/${lang}/entities/files`
+            if (!existsSync(entitiesDir)) {
+                initZipAssetIndex(cdnDir(), lang)
+            }
+            if (!existsSync(entitiesDir) && hasZipAssets(lang)) {
+                fastify.get<{ Params: { "*": string } }>(`/patch/Live/2.0.0/${lang}/entities/files/*`, async (request, reply) => {
+                    const relPath = (request.params["*"] || "").replace(/^\/+/, "")
+                    if (!relPath) return reply.status(404).send("Not Found")
+                    if (request.method === "HEAD") {
+                        const sz = getZipAssetSize(lang, relPath)
+                        if (sz === null) return reply.status(404).send()
+                        reply.hijack()
+                        reply.raw.writeHead(200, {
+                            "content-type": "application/octet-stream",
+                            "content-length": String(sz),
+                            "cache-control": "public, max-age=31536000, immutable",
+                        })
+                        reply.raw.end()
+                        return
+                    }
+                    const buf = await readZipAsset(lang, relPath)
+                    if (!buf) return reply.status(404).send("Not Found")
+                    reply.header("content-type", "application/octet-stream")
+                    reply.header("content-length", String(buf.length))
+                    reply.header("cache-control", "public, max-age=31536000, immutable")
+                    return reply.status(200).send(buf)
+                })
+            }
+        }
+    }
 
     // static CDN. A server on a data pack (SH-13) has no game files to serve unless it also has a CDN folder; with
     // GAME_DATA_DOWNLOAD=off (SH-25) it serves only the mods, and players install the base files from a pack
