@@ -54,7 +54,7 @@ Endpoint | Status
 ``/character/set_protection`` _(no capture; shape from the client)_ | :white_check_mark:
 ``/character_election/get_vote_status`` (no capture, shape from the client) | :white_check_mark:
 ``/character_election/vote`` (no capture, shape from the client) | :white_check_mark:
-``/comic/get_list`` _(the Menu's comics; not answered yet: the comics and their pictures haven't been found, and an empty list would crash the game; no capture)_ | :no_entry:
+``/comic/get_list`` _(the Menu's comics; serves English Flipper World and Stella's W.F. 101 via `COMICS_CDN_URL`, defaulting to WF JukeBox CDN)_ | :white_check_mark:
 [/encyclopedia/index](./routes/encyclopedia_index.md) | :white_check_mark: Per-player read history; known entries remain available.
 [/encyclopedia/read_keyword](./routes/encyclopedia_read_keyword.md) | :white_check_mark: Reading is remembered across reconnects.
 ``/encyclopedia/unlock_keyword`` _(no capture; shape from the client)_ | :white_check_mark: Repeated unlocking preserves read history.

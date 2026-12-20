@@ -44,6 +44,7 @@ import startDashExchangeApiPlugin from "./routes/api/startDashExchange"
 import exchangeApiPlugin from "./routes/api/exchange"
 import paymentApiPlugin from "./routes/api/payment"
 import newsApiPlugin from "./routes/api/news"
+import comicApiPlugin from "./routes/api/comic"
 import raidEventApiPlugin from "./routes/api/raidEvent"
 import rushEventApiPlugin from "./routes/api/rushEvent"
 import carnivalEventApiPlugin from "./routes/api/carnivalEvent"
@@ -265,6 +266,7 @@ export function buildServer(options: BuildOptions = {}): FastifyInstance {
         api.register(exchangeApiPlugin, { prefix: "/exchange" })
         api.register(paymentApiPlugin, { prefix: "/payment" })
         api.register(newsApiPlugin, { prefix: "/news" })
+        api.register(comicApiPlugin, { prefix: "/comic" })
         api.register(raidEventApiPlugin, { prefix: "/event/raid" })
         api.register(rushEventApiPlugin, { prefix: "/event/rush" })
         api.register(carnivalEventApiPlugin, { prefix: "/carnival_event" })
