@@ -26,7 +26,9 @@ ${EXTENSIONS}
     <content>worldflipper_android_release.swf</content>
     <visible>true</visible>
     <aspectRatio>portrait</aspectRatio>
-    <autoOrients>true</autoOrients>
+    <autoOrients>false</autoOrients>
+    <!-- true also in a floating window: only then does AIR report the display's size as fullScreenWidth/Height, which
+         is the size reflipped.shell.window.StageFrame keeps the stage at -->
     <fullScreen>true</fullScreen>
     <renderMode>direct</renderMode>
     <depthAndStencil>true</depthAndStencil>
@@ -58,7 +60,7 @@ ${EXTENSIONS}
     <!-- SH-15: the app's own version (also versionLabel above) and build ID, sent to the server and shown in the app -->
     <meta-data android:name="reflipped.version" android:value="${VERSION}"/>
     <meta-data android:name="reflipped.build" android:value="${BUILD}"/>
-    <activity android:excludeFromRecents="false" android:resizeableActivity="false">
+    <activity android:excludeFromRecents="false" android:resizeableActivity="true">
       <intent-filter>
         <action android:name="android.intent.action.MAIN"/>
         <category android:name="android.intent.category.LAUNCHER"/>
@@ -82,6 +84,9 @@ ${EXTENSIONS}
     <!-- SH-7: keeps the game's asset download going in the background, in the game's own process -->
     <service android:name="reflipped.shell.service.DownloadService" android:exported="false"
              android:foregroundServiceType="dataSync"/>
+    <!-- Shows the game whole in floating and split windows; a provider because it must run before AIR's activity -->
+    <provider android:name="reflipped.shell.window.WindowFitProvider" android:authorities="${APP_ID}.windowfit"
+              android:exported="false"/>
     <!-- SH-7: the game's local notifications (stamina full), and re-arming them after a reboot or an update -->
     <receiver android:name="reflipped.shell.other.LocalNotificationReceiver" android:exported="false">
       <intent-filter>
