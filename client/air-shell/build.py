@@ -91,7 +91,9 @@ EXTENSIONS = {
                                                                             "reflipped/shell/pinball/CdnCopy"]),
     "pinball.ane.getbuild": ("reflipped.shell.pinball.GetBuildStub", ["reflipped/shell/pinball/GetBuildStub"]),
     "pinball.checkapp": ("reflipped.shell.pinball.CheckAppStub", ["reflipped/shell/pinball/CheckAppStub"]),
-    "pinball.screen": ("reflipped.shell.pinball.ScreenStub", ["reflipped/shell/pinball/ScreenStub"]),
+    # ScreenStub, and the frame that fits the game into floating and split windows
+    "pinball.screen": ("reflipped.shell.pinball.ScreenStub", ["reflipped/shell/pinball/ScreenStub",
+                                                              "reflipped/shell/window/"]),
     "pinball.vibration": ("reflipped.shell.pinball.VibrationStub", ["reflipped/shell/pinball/VibrationStub"]),
     # Ours, not the game's (SH-13): carries the server on the phone, its native libraries and its service, and the
     # asset download's service (SH-7)
